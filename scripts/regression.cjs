@@ -20,9 +20,9 @@ function load(source, dependencies = {}) {
 async function main() {
   const { getPdfLayout, getZoomScroll, getRenderDensity } = load('src/pdf/pdfViewport.ts');
   const actualSize = getPdfLayout(1376, 768, 1600, 900, 'custom', 1);
-  assert.equal(actualSize.width, 1835, '100% must use PDF points at 96 CSS pixels/inch');
-  assert.equal(actualSize.height, 1024);
-  const fitted = getPdfLayout(1376, 768, 1600, 900, 'fit-page', 1);
+  assert.equal(actualSize.width, 1576, '100% must fit the viewport width minus the page padding');
+  assert.equal(actualSize.height, Math.round(1576 * 768 / 1376));
+  const fitted = getPdfLayout(1376, 768, 1600, 700, 'fit-page', 1);
   assert(fitted.width < actualSize.width && fitted.zoom < 1, 'fit-page must report its real scale');
   const portrait = getPdfLayout(595, 842, 1200, 800, 'fit-width', 1);
   assert.equal(portrait.width, 1176);

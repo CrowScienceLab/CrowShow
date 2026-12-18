@@ -1,0 +1,22 @@
+.ppt-preview, .ppt-preview-stage, .ppt-preview-panes section, .ppt-preview-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ppt-preview-stage, .ppt-preview-panes section, .ppt-preview-page { flex: 1; }
+.ppt-preview-stage { background: var(--bg, #161923); }
+.ppt-preview-panes { display: flex; flex: 1; min-height: 0; gap: 12px; padding: 12px; }
+.ppt-preview-panes section { min-width: 0; }
+.ppt-preview-panes h2 { margin: 0 0 8px; font-size: 13px; }
+.ppt-preview-page { align-items: center; justify-content: center; overflow: hidden; }
+.ppt-preview-page :is(img, canvas) { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ppt-preview-page img { width: auto; height: auto; }
+.ppt-preview-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; }
+.ppt-preview-toolbar strong { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ppt-preview-stage nav { justify-content: center; }
+.ppt-preview-source, .ppt-preview-notice { font-size: 12px; }
+.ppt-preview-notice { margin: 0; padding: 0 12px 6px; }
+.ppt-preview-reference { position: relative; overflow: hidden; }
+.ppt-preview-reference input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ppt-preview-reference:focus-within { outline: 2px solid var(--accent, #417df1); }

@@ -42,12 +42,27 @@ fn load_config(app: &tauri::AppHandle) -> Result<StorageConfig, String> {
     }
     serde_json::from_slice(&fs::read(path).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
 }
+// Serialize the entire read-modify-write cycle, including native file dialogs.
+fn lock_storage(app: &tauri::AppHandle) -> Result<fs::File, String> {
+    let lock = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(config_path(app)?.with_extension("lock"))
+        .map_err(|e| e.to_string())?;
+    lock.try_lock()
+        .map_err(|_| "다른 노트 파일 작업이 진행 중입니다. 완료 후 다시 시도하세요.")?;
+    Ok(lock)
+}
+
 fn save_config(app: &tauri::AppHandle, c: &StorageConfig) -> Result<(), String> {
-    fs::write(
-        config_path(app)?,
-        serde_json::to_vec_pretty(c).map_err(|e| e.to_string())?,
-    )
-    .map_err(|e| e.to_string())
+    let path = config_path(app)?;
+    let mut temp = tempfile::NamedTempFile::new_in(path.parent().ok_or("설정 경로 오류")?)
+        .map_err(|e| e.to_string())?;
+    serde_json::to_writer_pretty(&mut temp, c).map_err(|e| e.to_string())?;
+    temp.as_file().sync_all().map_err(|e| e.to_string())?;
+    temp.persist(path).map_err(|e| e.to_string())?;
+    Ok(())
 }
 fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
@@ -103,7 +118,7 @@ fn safe_name(title: &str) -> String {
     }
 }
 #[cfg(windows)]
-fn dialog(
+pub(crate) fn dialog(
     app: &tauri::AppHandle,
     kind: &str,
     folder: Option<&str>,
@@ -186,13 +201,31 @@ fn dialog(
         let file_name = wide(name);
         let count = file_name.len().min(buffer.len());
         buffer[..count].copy_from_slice(&file_name[..count]);
-        let filter = wide("CrowShow Notebook (*.crownotebook)\0*.crownotebook\0\0");
-        let extension = wide("crownotebook");
-        let title = wide(if kind == "save" {
-            "Notebook 저장"
-        } else {
-            "Notebook 불러오기"
-        });
+        let (filter, extension, title) = match kind {
+            "document" => (
+                "지원 문서 (*.pdf;*.hwp;*.hwpx;*.ppt;*.pptx)\0*.pdf;*.hwp;*.hwpx;*.ppt;*.pptx\0",
+                "",
+                "문서 열기",
+            ),
+            "hanshow-review" => (
+                "PowerPoint (*.ppt;*.pptx)\0*.ppt;*.pptx\0",
+                "",
+                "한쇼 비교용 프레젠테이션 선택",
+            ),
+            "save" => (
+                "CrowShow Notebook (*.crownotebook)\0*.crownotebook\0",
+                "crownotebook",
+                "Notebook 저장",
+            ),
+            _ => (
+                "CrowShow Notebook (*.crownotebook)\0*.crownotebook\0",
+                "crownotebook",
+                "Notebook 불러오기",
+            ),
+        };
+        let filter = wide(filter);
+        let extension = wide(extension);
+        let title = wide(title);
         let mut options = OPENFILENAMEW {
             lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
             hwndOwner: owner,
@@ -206,7 +239,11 @@ fn dialog(
                 std::ptr::null()
             },
             lpstrTitle: title.as_ptr(),
-            lpstrDefExt: extension.as_ptr(),
+            lpstrDefExt: if extension.len() == 1 {
+                std::ptr::null()
+            } else {
+                extension.as_ptr()
+            },
             Flags: OFN_EXPLORER
                 | OFN_ENABLESIZING
                 | OFN_NOCHANGEDIR
@@ -238,7 +275,7 @@ fn dialog(
     Ok(Some(String::from_utf16_lossy(&buffer[..length])))
 }
 #[cfg(not(windows))]
-fn dialog(
+pub(crate) fn dialog(
     _app: &tauri::AppHandle,
     _kind: &str,
     _folder: Option<&str>,
@@ -304,6 +341,7 @@ fn write_file(
         .map_err(|error| error.to_string())?;
     temp.write_all(content.as_bytes())
         .map_err(|error| error.to_string())?;
+    temp.as_file().sync_all().map_err(|e| e.to_string())?;
     temp.persist(path)
         .map_err(|error| format!("저장 파일 교체 실패: {error}"))?;
     Ok(digest(content.as_bytes()))
@@ -339,6 +377,7 @@ pub async fn choose_notebook_drive_folder(
     clear: Option<bool>,
 ) -> Result<Option<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
+        let _lock = lock_storage(&app)?;
         let mut c = load_config(&app)?;
         if clear.unwrap_or(false) {
             c.drive_folder = None;
@@ -365,6 +404,7 @@ pub async fn save_notebook_file(
     drive: bool,
 ) -> Result<Option<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
+        let _lock = lock_storage(&app)?;
         let mut c = load_config(&app)?;
         validate_content(&content)?;
         let selected = if drive {
@@ -429,6 +469,7 @@ pub async fn open_notebook_file(
     drive: bool,
 ) -> Result<Option<OpenedNotebook>, String> {
     tauri::async_runtime::spawn_blocking(move || {
+        let _lock = lock_storage(&app)?;
         let mut c = load_config(&app)?;
         let folder = if drive {
             let Some(folder) = require_drive(&app, &mut c)? else {

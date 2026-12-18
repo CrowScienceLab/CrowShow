@@ -33,13 +33,28 @@ export class AnnotationStore {
     }
     this.transaction = null; this.notify();
   }
-  public async setDocument(id: string) {
-    this.currentDocId = id; this.undoStack = []; this.redoStack = []; this.transaction = null;
-    this.annotations={};
-    if(!this.persist)return;
-    try { const data=typeof indexedDB==='undefined'?JSON.parse(localStorage.getItem(`crowshow_annotations_${id}`)||'{}'):await loadInk<SlideAnnotationMap>(`annotations/${id}`,`crowshow_annotations_${id}`); if(this.currentDocId!==id)return;this.annotations=data&&validateAnnotations(data)?data:{}; }
-    catch { this.storageFailed=true;throw new Error('저장된 필기를 읽지 못했습니다. 원본 저장 자료는 유지됩니다.'); }
-    this.notify();
+  public async readDocument(id: string): Promise<SlideAnnotationMap> {
+    if (!this.persist) return {};
+    try {
+      const data: unknown = typeof indexedDB === 'undefined'
+        ? JSON.parse(localStorage.getItem(`crowshow_annotations_${id}`) ?? 'null')
+        : await loadInk<SlideAnnotationMap>(`annotations/${id}`, `crowshow_annotations_${id}`);
+      if (data === null) return {};
+      if (validateAnnotations(data)) return data;
+    } catch {
+      // Leave the active document and the saved record untouched.
+    }
+    throw new Error('저장된 필기를 읽지 못해 문서 전환을 중단했습니다. 원본 저장 자료는 유지됩니다.');
+  }
+  public activateDocument(id: string, data: SlideAnnotationMap) {
+    this.currentDocId = id;
+    this.undoStack = [];
+    this.redoStack = [];
+    this.transaction = null;
+    this.annotations = data;
+    this.storageFailed = false;
+    // Loading is not an edit. Never enqueue a write here.
+    this.listeners.forEach(listener => listener());
   }
   public getStrokesForSlide(page: number): AnnotationStroke[] { return this.annotations[page] || []; }
   public getAllAnnotations(): SlideAnnotationMap { return this.snapshot(); }

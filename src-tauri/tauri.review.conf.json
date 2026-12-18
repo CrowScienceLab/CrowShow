@@ -1,13 +1,13 @@
 {
-  "identifier": "lab.crowscience.crowshow.review",
-  "productName": "CrowShow 2.0 Review",
+  "identifier": "lab.crowscience.crowshow.review211",
+  "productName": "CrowShow 2.11 Review",
   "bundle": {
     "useLocalToolsDir": true,
     "windows": { "nsis": { "template": null, "installerHooks": null } }
   },
   "app": {
     "windows": [{
-      "title": "CrowShow 2.0 검토",
+      "title": "CrowShow 2.11 검토",
       "width": 548, "height": 420,
       "minWidth": 480, "minHeight": 360,
       "center": true, "resizable": true, "fullscreen": false,

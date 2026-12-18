@@ -1,7 +1,7 @@
 {
   "name": "crowshow",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.11.0",
   "author": "Crow Science Lab",
   "description": "Offline PDF presentation player for classrooms",
   "type": "module",
@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.0",
+    "@web-ppt/core": "0.8.0",
     "@xmldom/xmldom": "^0.9.12",
     "cfb": "^1.2.2",
     "jszip": "^3.10.2",
@@ -39,6 +40,6 @@
     "@vitejs/plugin-react": "^6.1.1",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",
-    "vite": "^8.3.3"
+    "vite": "^8.3.7"
   }
 }

@@ -21,6 +21,34 @@ export const isDesktopApp = () => isTauri() || Boolean(window.crowShowDesktop);
 
 export const supportsKoreanDocuments = () => true;
 
+export const supportsPowerPointDocuments = () => isTauri() && /Windows/i.test(navigator.userAgent);
+
+export function powerpointDocumentFormat(name: string): 'ppt' | 'pptx' | undefined {
+  const extension = name.match(/\.(pptx?)$/i)?.[1].toLowerCase();
+  if (extension === 'ppt' || extension === 'pptx') return extension;
+}
+
+export async function chooseDesktopDocument(direct = false) {
+  const { invoke } = await import('@tauri-apps/api/core');
+  const packet = new Uint8Array(await invoke<ArrayBuffer>('choose_document', { direct }));
+  if (!packet.length) return null;
+  const separator = packet.indexOf(0, 1);
+  if (separator <= 1) throw new Error('문서 이름을 읽을 수 없습니다.');
+  const engine = (['document', 'PowerPoint', 'LibreOffice', 'Web-PPT'] as const)[packet[0]];
+  if (!engine) throw new Error('문서 열기 응답을 읽을 수 없습니다.');
+  return { engine, name: new TextDecoder().decode(packet.subarray(1, separator)), bytes: packet.subarray(separator + 1) };
+}
+
+export async function openPresentationInHanshow() {
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('open_presentation_in_hanshow');
+}
+
+export async function convertPresentationInHanshow() {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return new Uint8Array(await invoke<ArrayBuffer>('convert_presentation_in_hanshow'));
+}
+
 export function koreanDocumentFormat(name: string): 'hwp' | 'hwpx' | undefined {
   const extension = name.split('.').at(-1)?.toLowerCase();
   if (name.includes('.') && (extension === 'hwp' || extension === 'hwpx')) return extension;
@@ -60,7 +88,12 @@ export async function resizeWorkspaceWindow(workspace: boolean): Promise<void> {
 export async function getInitialDesktopPdf(): Promise<DesktopPdfPayload | null> {
   if (isTauri()) {
     const { invoke } = await import('@tauri-apps/api/core');
-    return invoke<DesktopPdfPayload | null>('get_initial_pdf');
+    const packet = new Uint8Array(await invoke<ArrayBuffer>('get_initial_pdf'));
+    if (!packet.length) return null;
+    const separator = packet.indexOf(0);
+    if (separator <= 0) throw new Error('PDF 파일 이름을 읽을 수 없습니다.');
+    const bytes = packet.subarray(separator + 1);
+    return { name: new TextDecoder().decode(packet.subarray(0, separator)), bytes, size: bytes.byteLength };
   }
   return window.crowShowDesktop?.getInitialPdf() ?? null;
 }
@@ -70,7 +103,9 @@ export async function onDesktopOpenPdf(
 ): Promise<() => void> {
   if (isTauri()) {
     const { listen } = await import('@tauri-apps/api/event');
-    return listen<DesktopPdfPayload>('open-pdf', (event) => callback(event.payload));
+    return listen('open-pdf', () => {
+      void getInitialDesktopPdf().then(callback).catch(error => alert(String(error)));
+    });
   }
   return window.crowShowDesktop?.onOpenPdf(callback) ?? (() => {});
 }

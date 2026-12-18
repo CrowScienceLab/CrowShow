@@ -8,6 +8,7 @@ import { NotebookIcon } from './WorkspaceIcons';
 
 interface HeaderToolbarProps {
   hasPdf: boolean;
+  pdfSource?: 'PowerPoint' | 'LibreOffice';
   onOpenHelp:()=>void;notesOpen:boolean; onToggleNotes:()=>void;
   transitionType: TransitionType; transitionSound: TransitionSound; canUndo: boolean; canRedo: boolean;
   onOpenFile: () => void; onStartPresentation: () => void; onOpenPresenterMode: () => void;
@@ -17,7 +18,7 @@ interface HeaderToolbarProps {
   onExportAnnotatedPdf: () => void; onExportProject: () => void; onImportProject: () => void; onOpenSettings: () => void;
 }
 
-export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({ hasPdf, onOpenHelp,notesOpen,onToggleNotes,transitionType, transitionSound, canUndo, canRedo, onOpenFile, onStartPresentation, onOpenPresenterMode, onTransitionChange, onTransitionSoundChange, onUndo, onRedo, onPrint, onExportPdf, onExportA4, onExportAnnotatedPdf, onExportProject, onImportProject, onOpenSettings }) => {
+export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({ hasPdf, pdfSource, onOpenHelp,notesOpen,onToggleNotes,transitionType, transitionSound, canUndo, canRedo, onOpenFile, onStartPresentation, onOpenPresenterMode, onTransitionChange, onTransitionSoundChange, onUndo, onRedo, onPrint, onExportPdf, onExportA4, onExportAnnotatedPdf, onExportProject, onImportProject, onOpenSettings }) => {
   const [showSaveMenu, setShowSaveMenu] = useState(false);
   const saveMenuRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -41,8 +42,9 @@ export const HeaderToolbar: React.FC<HeaderToolbarProps> = ({ hasPdf, onOpenHelp
       <div className="command-brand" title="Crow Science Lab">
         <img src={crowTeacherIcon} alt="" />
         <span>CrowShow</span>
-        <small>v2.0</small>
+        <small>v2.11</small>
       </div>
+      {pdfSource && <small title="PDF 변환 엔진">{pdfSource} PDF</small>}
       <button className="command-button" onClick={onOpenFile} title="문서 열기"><FolderOpen size={17} /><span>열기</span></button>
       {hasPdf && <button className="command-button primary" onClick={onStartPresentation} title="슬라이드쇼 (F5)"><Play size={16} fill="currentColor" /><span>슬라이드쇼</span></button>}
       <button className={`command-button note-command ${notesOpen?'active':''}`} onClick={onToggleNotes} aria-label="노트 (N)" title="노트 (N)" aria-pressed={notesOpen}><NotebookIcon size={18}/><span>노트</span></button>

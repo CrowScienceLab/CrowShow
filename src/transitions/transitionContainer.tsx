@@ -1,3 +1,4 @@
+import type { AnnotationStore } from '../annotations/annotationStore';
 import React, { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { ToolType, ShapeType, LaserPointerState } from '../types/annotation';
@@ -35,6 +36,7 @@ interface TransitionContainerProps {
   screenCurtain: ScreenCurtain;
   transitionConfig: SlideTransitionConfig;
   enableStylusPressure?: boolean;
+  store?: AnnotationStore;
   readOnly?: boolean;
   onRequestSelectTool?: () => void;
 }
@@ -65,6 +67,7 @@ export const TransitionContainer: React.FC<TransitionContainerProps> = ({
   screenCurtain,
   transitionConfig,
   enableStylusPressure = true,
+  store,
   readOnly = false,
   onRequestSelectTool,
 }) => {
@@ -339,6 +342,7 @@ export const TransitionContainer: React.FC<TransitionContainerProps> = ({
 
         {/* Interactive Annotation Canvas */}
         <AnnotationCanvas
+          store={store}
           slideNumber={currentSlide}
           width={slideWidth}
           height={slideHeight}

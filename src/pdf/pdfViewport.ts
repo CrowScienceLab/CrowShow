@@ -1,11 +1,12 @@
 export type PdfZoomMode = 'fit-page' | 'fit-width' | 'custom';
+export const INITIAL_DOCUMENT_ZOOM_MODE: PdfZoomMode = 'fit-page';
 
 // PDF points are 1/72 inch; CSS pixels are 1/96 inch.
 export const PDF_TO_CSS = 96 / 72;
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 5;
 export const PAGE_PADDING = 24;
-export const ZOOM_STEPS = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+export const ZOOM_STEPS = [0.1, 0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 0.95, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
 export function stepZoom(current: number, direction: number): number {
   const percent = Math.round(current * 100);
   return direction > 0 ? ZOOM_STEPS.find(value => Math.round(value * 100) > percent) ?? MAX_ZOOM

@@ -160,7 +160,7 @@ function NotebookWorkspace({docId,data,store,tools,onChange,onClose,storageError
   useEffect(()=>{pagesRef.current=pages;},[pages]);useEffect(()=>{changeRef.current=onChange;},[onChange]);useEffect(()=>{viewRef.current={spread,zoom,mode};},[spread,zoom,mode]);useEffect(()=>{activeIndex.current=index;},[index]);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(()=>{
-    store.setDocument(`notebook_${docId}`);if(initialData)store.setAllAnnotations(initialData.annotations);
+    store.activateDocument(`notebook_${docId}`,initialData?.annotations ?? {});
     const persist=()=>{if(!store.isEditing)changeRef.current({pages:pagesRef.current,annotations:store.getSnapshot(),view:viewRef.current});};
     persist();return store.subscribe(persist);
   },[docId,store,initialData]);

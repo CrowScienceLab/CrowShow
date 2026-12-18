@@ -1,5 +1,13 @@
 # Third-party notices
 
+## Web-PPT
+
+CrowShow uses `@web-ppt/core` and its `fflate` dependency to display slides
+locally. Both are distributed under the MIT license.
+
+- Web-PPT: https://github.com/unStone/web-ppt
+- Licenses: distributed as `licenses/web-ppt-MIT.txt` and `licenses/fflate-MIT.txt`
+
 ## Mozilla PDF.js and bundled PDF resources
 
 CrowShow uses `pdfjs-dist` (Apache License 2.0). Its CMaps, standard fonts, WASM

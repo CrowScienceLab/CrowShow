@@ -1,6 +1,9 @@
+mod document_open;
 mod hwp_cache;
 mod hwp_conversion;
 mod notebook_files;
+#[cfg(windows)]
+mod powerpoint_conversion;
 mod store_updates;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -20,14 +23,6 @@ const MAX_RELEASE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_CHECKSUM_BYTES: usize = 64 * 1024;
 
 struct PendingPdf(Mutex<Option<PathBuf>>);
-
-#[derive(Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct PdfPayload {
-    name: String,
-    size: usize,
-    bytes: Vec<u8>,
-}
 
 #[derive(Deserialize)]
 struct ReleaseAsset {
@@ -67,7 +62,7 @@ where
         })
 }
 
-fn read_pdf(path: &Path) -> Result<PdfPayload, String> {
+fn read_pdf(path: &Path) -> Result<tauri::ipc::Response, String> {
     if !path.is_file()
         || !path
             .extension()
@@ -75,16 +70,18 @@ fn read_pdf(path: &Path) -> Result<PdfPayload, String> {
     {
         return Err("유효한 PDF 파일이 아닙니다.".into());
     }
-    let bytes = fs::read(path).map_err(|error| error.to_string())?;
-    Ok(PdfPayload {
-        name: path
-            .file_name()
-            .and_then(|name| name.to_str())
-            .unwrap_or("document.pdf")
-            .to_string(),
-        size: bytes.len(),
-        bytes,
-    })
+    let mut packet = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or("파일 이름을 읽을 수 없습니다.")?
+        .as_bytes()
+        .to_vec();
+    packet.push(0);
+    document_open::read_pdf_into(
+        fs::File::open(path).map_err(|e| e.to_string())?,
+        &mut packet,
+    )?;
+    Ok(tauri::ipc::Response::new(packet))
 }
 
 fn parse_release_version(tag: &str) -> Option<[u32; 3]> {
@@ -214,9 +211,14 @@ fn update_assets(release: &GithubRelease) -> Option<(&ReleaseAsset, &ReleaseAsse
 }
 
 #[tauri::command]
-fn get_initial_pdf(state: State<'_, PendingPdf>) -> Result<Option<PdfPayload>, String> {
+async fn get_initial_pdf(state: State<'_, PendingPdf>) -> Result<tauri::ipc::Response, String> {
     let path = state.0.lock().map_err(|_| "PDF 상태 잠금 오류")?.take();
-    path.map(|item| read_pdf(&item)).transpose()
+    let Some(path) = path else {
+        return Ok(tauri::ipc::Response::new(Vec::new()));
+    };
+    tauri::async_runtime::spawn_blocking(move || read_pdf(&path))
+        .await
+        .map_err(|_| "PDF 열기 작업을 완료하지 못했습니다.")?
 }
 
 #[tauri::command]
@@ -433,10 +435,13 @@ pub fn run() {
     let initial_pdf = find_pdf_path(std::env::args().skip(1));
     tauri::Builder::default()
         .manage(PendingPdf(Mutex::new(initial_pdf)))
+        .manage(document_open::SelectedPresentation::default())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(path) = find_pdf_path(args) {
-                if let Ok(payload) = read_pdf(&path) {
-                    let _ = app.emit("open-pdf", payload);
+                if let Ok(mut pending) = app.state::<PendingPdf>().0.lock() {
+                    *pending = Some(path);
+                    drop(pending);
+                    let _ = app.emit("open-pdf", ());
                 }
             }
             if let Some(window) = app.get_webview_window("main") {
@@ -457,6 +462,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             hwp_conversion::convert_hwp_to_pdf,
+            document_open::choose_document,
+            document_open::open_presentation_in_hanshow,
+            document_open::convert_presentation_in_hanshow,
             hwp_conversion::clear_hwp_conversion_cache,
             get_initial_pdf,
             check_for_updates,

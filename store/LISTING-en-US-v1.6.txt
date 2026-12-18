@@ -1,0 +1,15 @@
+CrowShow is a Windows app for presenting PDFs, annotating slides and keeping notes. A compact launcher opens into a larger workspace when you start a PDF or a standalone notebook. Core viewing, annotation and presentation features work offline.
+
+Present PDFs
+Use full-screen slideshows, thumbnails, transitions and sound, a timer, automatic playback, presenter notes and a separate audience window. Zoom and pan while presenting. Korean and CJK text resources are included.
+
+Write and draw
+Add handwriting, highlights, text and 12 shapes. Use direct selection or the lasso, resize shapes independently by width and height, rotate freely, enter an angle and erase objects or areas. Guide attention with a laser pointer or a black or white screen cover.
+
+Keep a Notebook
+Start a notebook without opening a PDF. Manage multiple notebooks and pages, combine paper styles and colors with six workspace backgrounds, choose one- or two-page views, and add images, links or imported PDF pages. Continue an autosaved notebook from the launcher. Save editable .crownotebook files or .crowshow projects, and use a folder synchronized by Google Drive for desktop.
+
+Edit pages and print
+Insert, copy, rotate, delete and reorder PDF pages. Prepare handouts with print preview, selectable page ranges, multiple slides per sheet, optional annotations and paper orientation. Four themes and detailed shortcut help are included.
+
+The interface is primarily in Korean. Documents and handwriting stay off developer servers. Drive integration uses a folder managed by Google Drive for desktop. Stylus pressure and tilt depend on the device. Notebook PDF exports contain page images, so keep the .crownotebook file for editing.

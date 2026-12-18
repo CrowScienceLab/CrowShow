@@ -2,6 +2,10 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PdfDocumentInfo } from '../types/pdf';
 
+export function checkPdfSize(size: number) {
+  if (size > 256 * 1024 * 1024) throw new RangeError('PDF는 256 MiB까지 열 수 있습니다.');
+}
+
 const RANGE_CHUNK_SIZE = 256 * 1024;
 
 /** Feed the worker requested chunks instead of transferring an entire large PDF. */
@@ -43,8 +47,10 @@ export class PdfLoader {
   public async loadFromBuffer(
     data: ArrayBuffer | Uint8Array,
     fileName: string,
-    fileSize?: number
+    fileSize?: number,
+    beforeCommit?: (id: string) => Promise<void>
   ): Promise<PdfDocumentInfo> {
+    checkPdfSize(data.byteLength);
     const generation = ++this.loadGeneration;
 
     const sourceBytes = data instanceof Uint8Array ? data : new Uint8Array(data);
@@ -78,6 +84,10 @@ export class PdfLoader {
         .join('');
       const docId = `pdf_${fingerprint}`;
       if (generation !== this.loadGeneration) throw new Error("PDF load superseded");
+      if (beforeCommit) {
+        await beforeCommit(docId);
+        if (generation !== this.loadGeneration) throw new Error("PDF load superseded");
+      }
       const previousTask = this.currentTask;
       this.currentTask = loadingTask;
       this.currentPdf = pdf;
@@ -102,6 +112,7 @@ export class PdfLoader {
    * Load PDF from a File object
    */
   public async loadFromFile(file: File): Promise<PdfDocumentInfo> {
+    checkPdfSize(file.size);
     const arrayBuffer = await file.arrayBuffer();
     return this.loadFromBuffer(arrayBuffer, file.name, file.size);
   }

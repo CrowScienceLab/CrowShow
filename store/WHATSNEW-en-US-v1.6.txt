@@ -1,0 +1,4 @@
+- A compact launcher opens into a larger workspace for PDFs and standalone notebooks.
+- Resume recent PDFs and autosaved notebooks, or drop in a PDF, .crowshow project or .crownotebook file.
+- The floating Notebook toolbar brings together pages, paper, six desk backgrounds and file and PDF actions.
+- Refreshed icons and menu behavior, security updates for dependencies, and stronger notebook file handling.

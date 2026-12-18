@@ -1,4 +1,4 @@
-> 현행 버전: **1.5 (2026-11-10)**. GitHub 정식 릴리스 공개 완료. Microsoft Store는 1.5 패키지 제작·업데이트 초안 생성 후 업로드 대기입니다. [배포 결과](docs/maintenance/2026-11-10-v1.5-release/REPORT.md). 이전 검토 기록보다 이 상태가 우선합니다.
+> 최신 개발·배포 상태는 [6.3 Astra 작업 인계서](HANDOFF_ASTRA.md)를 참고하세요. [다음 채팅 시작 메시지](NEXT_CHAT_PROMPT.md).
 
 > 최신 검토판은 2026-11-09 **1.3 Review4**입니다. 발표 하위 메뉴·컴팩트 팝업·레이저 점/상시 잔상·PDF 너비 맞춤 100%·전환음을 수정하고, 독립 Notebook 파일과 PC용 Drive 동기화 폴더 저장을 추가했습니다. GitHub·Microsoft Store 미업로드. [사용법](USER_GUIDE.md), [검증 보고서](docs/maintenance/2026-11-09-v1.3-review4/REPORT.md). 이전 단계와 충돌하면 Review4가 우선합니다.
 
@@ -236,3 +236,11 @@ Build Tools 36.0.0, Platform Tools 37.0.1, NDK 28.2 및 Rust Android 대상 4종
 - 매 시작 GitHub 검사 유지 및 중복 방지, Store API 기반 패키지 검사/다운로드·설치 연결. 배포 경로별 확인·동의·자동 저장 완료 후 진행.
 - 자동 회귀 검사·lint·TS/Vite·Rust 4테스트·Store feature 컴파일 통과. 사용자가 실행한 1.5에서 도형 가로/세로·자유 회전·37도 입력, 팔레트, 네 테마, 도움말, 인쇄 배치, 마지막 페이지 삭제·실행 취소, 3,000획 노트 추가 필기·파일 저장·재실행 자동 복원을 확인. 저사양 PC 및 Store 라이브 업데이트 미검증.
 - GitHub push/release·Microsoft Store 업로드·제출 없음. [세부 보고서](docs/maintenance/2026-11-10-v1.5/REPORT.md).
+
+## 2026-11-10 · 최종 인계 및 Store 상태 보정
+
+- 사용자가 'Ms store 심사끝나서 현재 배포중임.'이라고 확인했습니다. 이전 업로드 대기 기록은 당시 상태이며, 현행은 심사 완료 후 배포 진행입니다. 에이전트가 전 사용자 반영까지 직접 재확인한 것은 아닙니다.
+- HANDOFF.md에 최종 기능 명세, 제거한 기능, 모듈 지도, IndexedDB/JSON 파일 형식·백업·충돌 처리, 테스트와 실제 검증 한계, 배포 산출물·해시·식별자, 빌드/업로드 절차와 남은 제안을 통합했습니다.
+- NEXT_CHAT_PROMPT.md는 다음 채팅 첫 메시지로 복사할 시작문입니다. 반드시 실제 PC 프로젝트와 로컬 미커밋 문서를 읽도록 안내했습니다.
+- 앱 코드/저장 형식/공개 설치 파일을 바꾸지 않았고 재빌드·중복 Store 제출·GitHub push를 하지 않았습니다.
+- 인계 시작 시 store/CERTIFICATION-NOTES-v1.5.txt, LISTING-en-US-v1.5.txt, WHATSNEW-en-US-v1.5.txt는 로컬 미추적 파일이었습니다. 인계 문서와 함께 보존합니다.

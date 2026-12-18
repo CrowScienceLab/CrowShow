@@ -1,4 +1,4 @@
-> 현행 버전: **1.5 (2026-11-10)**. GitHub 정식 릴리스 공개 완료. Microsoft Store는 1.5 패키지 제작·업데이트 초안 생성 후 업로드 대기입니다. [배포 결과](docs/maintenance/2026-11-10-v1.5-release/REPORT.md). 이전 검토 기록보다 이 상태가 우선합니다.
+> 최신 개발·배포 상태는 [6.3 Astra 작업 인계서](HANDOFF_ASTRA.md)를 참고하세요. [다음 채팅 시작 메시지](NEXT_CHAT_PROMPT.md).
 
 > 최신 검토판은 2026-11-09 **1.3 Review4**입니다. 발표 하위 메뉴·컴팩트 팝업·레이저 점/상시 잔상·PDF 너비 맞춤 100%·전환음을 수정하고, 독립 Notebook 파일과 PC용 Drive 동기화 폴더 저장을 추가했습니다. GitHub·Microsoft Store 미업로드. [사용법](USER_GUIDE.md), [검증 보고서](docs/maintenance/2026-11-09-v1.3-review4/REPORT.md). 이전 단계와 충돌하면 Review4가 우선합니다.
 
@@ -56,6 +56,8 @@ npm.cmd run tauri:build
 ```
 
 NSIS 설치 파일은 `src-tauri\target\release\bundle\nsis`에 생성됩니다.
+
+2.0 Windows x64 빌드는 rhwp 0.9.1의 고정 커밋을 받아 `scripts/patches/rhwp-0.9.1-column-layout.patch`를 적용하고 Rust stable로 빌드합니다. 공식 v0.9.1 Windows ZIP은 SHA-256을 확인한 뒤 라이선스와 고지문에 사용합니다. 공식 ZIP과 같은 커밋의 로컬 체크아웃이 있다면 `scripts/prepare-rhwp.ps1`의 `-Archive`와 `-SourceDirectory`를 사용할 수 있습니다. 이후에는 동일한 소스 커밋과 패치로 만든 실행 파일을 SHA-256 확인 후 재사용합니다. 실행 파일, 적용 패치, 원본 MIT 라이선스 및 제3자 고지문을 NSIS와 Store 패키지에 포함합니다.
 
 ---
 

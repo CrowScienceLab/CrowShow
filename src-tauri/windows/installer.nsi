@@ -948,3 +948,4 @@ Function CreateOrUpdateStartMenuShortcut
     !insertmacro SetLnkAppUserModelId "$SMPROGRAMS\${PRODUCTNAME}.lnk"
   !endif
 FunctionEnd
+

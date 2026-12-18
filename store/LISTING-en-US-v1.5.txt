@@ -1,0 +1,17 @@
+CrowShow brings PDF presentations, handwriting and notebooks together in a Windows desktop app for lessons, lectures and live explanations. Open PDF slides, annotate them and switch to a Notebook using the same drawing tools. Core document viewing, annotation and presentation features work offline.
+
+Present with confidence
+Use full-screen slideshows, thumbnails, transitions and sounds, a timer, automatic playback, presenter notes and a separate audience window. Zoom, scroll and pan while presenting. Korean/CJK mapping and font resources are included, and large PDFs prioritize the first page and nearby thumbnails.
+
+Write, draw and explain
+Use pens, highlighters, text and 12 shapes. Select objects directly or with rectangular and lasso selections, resize width and height independently, rotate freely, enter an angle, flip and copy objects. Choose fonts and combine bold, italic, underline and outlined text. A glowing laser point with a fading trail and black or white screen covers help guide attention.
+
+Keep your ideas in Notebook
+Manage multiple notebooks and pages with blank, ruled, grid, dot, Cornell and spiral paper. Choose paper colors and one- or two-page views, add images and hyperlinks, and import PDF pages. Save editable .crownotebook files or .crowshow projects, and export PDFs for sharing and printing. Connect a folder synchronized by Google Drive for desktop to save and reopen notebook files.
+
+Edit pages and prepare handouts
+Insert, duplicate, rotate, delete and reorder PDF pages. Print preview includes page ranges, multiple slides per sheet, optional annotations and paper orientation.
+
+Version 1.5 improves large-note autosaving and rendering, shape editing and color selection. Dark, Light, light Pink and light Blue themes and detailed help are included.
+
+The interface is primarily in Korean. Documents and handwriting are not sent to developer servers. Drive integration uses a folder managed by Google Drive for desktop; synchronization status is checked in Drive. Pressure and tilt depend on the input device. Notebook PDF export currently combines each page into an image; keep the .crownotebook file for object-level editing.

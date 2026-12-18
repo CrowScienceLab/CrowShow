@@ -1,0 +1,9 @@
+CrowShow 1.6 is a Windows x64 PDF presentation and handwriting app packaged as MSIX. No CrowShow account or test credentials are required. The interface is primarily in Korean.
+
+1. Launch CrowShow and select 노트 시작 (Start Notebook). The compact launcher expands into a full workspace. Create a page, draw with the bottom tools and open 배경 (Desk background) to select a preset. Return to the launcher and reopen the autosaved notebook from Recent.
+2. Select PDF 열기 (Open PDF) and choose a local PDF. Test thumbnail navigation and the annotation tools, then use the Slideshow button or F5. The question-mark button opens detailed help.
+3. The Notebook toolbar's 파일·PDF (File and PDF) menu can save and reopen an editable .crownotebook file or export a PDF. A sample PDF is optional because the notebook works without one.
+
+Core document viewing and editing work offline. Google Drive integration is optional and uses a folder managed by Google Drive for desktop. CrowShow does not require Google sign-in or store Google credentials. Microsoft Edge WebView2 Runtime is required. The Store edition uses Microsoft Store APIs to check for package updates.
+
+The runFullTrust capability launches the packaged Win32/Tauri app and supports local file access, native dialogs, drawing and PDF presentation. The app runs without elevation.

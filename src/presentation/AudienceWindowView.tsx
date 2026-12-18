@@ -18,6 +18,7 @@ interface AudienceMessage {
 }
 
 export const AudienceWindowView: React.FC = () => {
+  const [store] = useState(() => new AnnotationStore(false));
   const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
   const [currentSlide, setCurrentSlide] = useState(1);
   const [aspectRatios, setAspectRatios] = useState<number[]>([]);
@@ -26,33 +27,36 @@ export const AudienceWindowView: React.FC = () => {
 
   useEffect(() => {
     let generation=0;
+    let latest: AudienceMessage;
     const onResize = () => setSize({ width: window.innerWidth, height: window.innerHeight });
     const onMessage = async (event: MessageEvent<AudienceMessage>) => {
       if(event.origin!==window.location.origin||event.source!==window.opener)return;
       const message = event.data;
       if (!message || message.source !== 'crowshow-presenter') return;
+      latest = message;
       if (message.type === 'initialize' && message.bytes && message.fileName) {
         const request=++generation;
         const loader = PdfLoader.getInstance();
         const info = await loader.loadFromBuffer(message.bytes, message.fileName, message.bytes.byteLength);
         if(request!==generation)return;
-        await AnnotationStore.getInstance().setDocument(info.id);
+        store.activateDocument(info.id, {});
         setPdfDoc(loader.getPdfDocument());
         setAspectRatios(info.pageAspectRatios);
       }
-      if (message.annotations) AnnotationStore.getInstance().setAllAnnotations(message.annotations);
-      setCurrentSlide(message.currentSlide);
-      if (message.transitionType) setTransitionType(message.transitionType);
+      if (latest.annotations) store.setAllAnnotations(latest.annotations);
+      setCurrentSlide(latest.currentSlide);
+      if (latest.transitionType) setTransitionType(latest.transitionType);
     };
 
     window.addEventListener('resize', onResize);
     window.addEventListener('message', onMessage);
     window.opener?.postMessage({ source: 'crowshow-audience', type: 'ready' }, window.location.origin);
     return () => {
+      generation++;
       window.removeEventListener('resize', onResize);
       window.removeEventListener('message', onMessage);
     };
-  }, []);
+  }, [store]);
 
   return (
     <div className="audience-window">
@@ -72,6 +76,7 @@ export const AudienceWindowView: React.FC = () => {
           laserColor="#ef4444"
           screenCurtain="none"
           transitionConfig={{ type: transitionType, durationMs: 600, easing: 'ease' }}
+          store={store}
           readOnly
         />
       ) : (
